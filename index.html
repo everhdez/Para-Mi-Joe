@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Para ti</title>
+<style>
+  body {
+    margin: 0;
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    background: url('atardeccer fondo.jpg') center / cover fixed;          /* color de fondo */
+    color: #d78ad2;               /* color del texto */
+    font-family: Georgia, serif;
+    text-align: center;
+  }
+  main { max-width: 30rem; padding: 2rem; }
+  h1 { font-size: 2.6rem; }
+  p { font-size: 1.2rem; line-height: 1.6; }
+  img { max-width: 100%; border-radius: 12px; }
+  button {
+    font: inherit;
+    padding: 0.8rem 1.6rem;
+    border: 0;
+    border-radius: 99px;
+    background: #10001a;          /* color del botón */
+    color: #de9af0;
+    cursor: pointer;
+  }
+  #corazon { position: relative; width: min(85vw, 420px); aspect-ratio: 1; margin: 0 auto; }
+  .c { position: absolute; transform: translate(-50%, -50%); padding: 0; border: 0; background: none; }
+  .c svg { display: block; width: 100%; fill: currentColor; }
+  .chico { width: 5%; color: #e9b8e4; }
+  .grande { width: 12%; color: #d6449b; cursor: pointer; }
+  .abierto { color: #6a1b70; }
+  .pista svg { animation: latir 0.6s ease-in-out 5 alternate; filter: drop-shadow(0 0 6px #ffb000); color: #ffb000; }
+  @keyframes latir { to { transform: scale(1.5); } }
+  #mensaje2 { min-height: 4.5rem; max-width: 24rem; margin: 1rem auto; font-size: 1.2rem; line-height: 1.5; }
+  .boton { font: inherit; display: inline-block; margin: 0.3rem; padding: 0.7rem 1.4rem; border: 0; border-radius: 99px; background: #8e3b8a; color: #fff; text-decoration: none; cursor: pointer; }
+
+  /* ÁLBUM DE FOTOS */
+  [hidden] { display: none !important; }
+  #album { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.5rem 0; }
+  .polaroid { background: #fff; color: #6a1b70; padding: 0.5rem; border-radius: 4px; box-shadow: 0 6px 16px rgba(0,0,0,0.35); rotate: -3deg; transition: rotate 0.3s, scale 0.3s; animation: aparecer 0.7s ease both; }
+  .polaroid:nth-child(even) { rotate: 3deg; }
+  .polaroid:hover { rotate: 0deg; scale: 1.05; }
+  .polaroid img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 2px; }
+  .polaroid span { display: block; font-size: 0.9rem; padding-top: 0.4rem; }
+  #visor { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 1rem; background: rgba(16,0,26,0.92); cursor: pointer; }
+  #visor img { max-width: 92vw; max-height: 75vh; animation: aparecer 0.4s ease both; }
+  .flotante { position: fixed; bottom: -2rem; z-index: 5; pointer-events: none; animation: subir 4s linear forwards; }
+  @keyframes aparecer { from { opacity: 0; transform: translateY(30px) scale(0.8); } }
+  @keyframes subir { to { transform: translateY(-110vh) rotate(40deg); opacity: 0; } }
+
+  /* CONTADOR */
+  #pantalla4 { background: linear-gradient(#4a90d9, #a9d8ff 60%, #ffd6e7); color: #4a2060; border-radius: 24px; padding: 1rem; overflow: hidden; }
+  #globo { display: block; width: 45%; margin: 0 auto; animation: flotar 4s ease-in-out infinite alternate; }
+  #reloj { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem 0.8rem; margin: 2rem 0; }
+  #reloj div { position: relative; isolation: isolate; background: #fff; border-radius: 99px; padding: 0.7rem 0.2rem; animation: nube 3s ease-in-out infinite alternate; }
+  #reloj div::before, #reloj div::after { content: ''; position: absolute; z-index: -1; background: #fff; border-radius: 50%; }
+  #reloj div::before { width: 45%; aspect-ratio: 1; left: 16%; top: -30%; }
+  #reloj div::after { width: 34%; aspect-ratio: 1; right: 18%; top: -18%; }
+  #reloj div:nth-child(even) { animation-delay: -1.5s; }
+  #reloj b { display: block; font-size: 1.9rem; font-variant-numeric: tabular-nums; }
+  @keyframes nube { to { transform: translateX(8px); } }
+  #fotoReloj { width: 80%; animation: flotar 3s ease-in-out infinite alternate; box-shadow: 0 0 25px #d78ad2; }
+  @keyframes flotar { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-14px) rotate(2deg); } }
+
+  /* MÚSICA */
+  #botonMusica { position: fixed; top: 0.8rem; right: 0.8rem; z-index: 8; padding: 0.6rem 0.9rem; }
+
+  /* PANTALLA DE LOS SOBRES */
+  #pantalla5 { background: linear-gradient(#fff0f5, #f3e2ff); color: #6a1b70; border-radius: 24px; padding: 1rem; overflow: hidden; }
+  #sobres { position: relative; width: 100%; aspect-ratio: 3 / 5; }
+  #hilo { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .sobre { position: absolute; width: 36%; padding: 0; border: 0; border-radius: 0; background: none; transform: translate(-50%, -50%); }
+  .sobre svg { display: block; width: 100%; filter: drop-shadow(0 4px 5px rgba(60,0,60,0.25)); }
+  button.sobre svg { animation: llamar 1.6s ease-in-out infinite alternate; }
+  @keyframes llamar { to { transform: scale(1.12) rotate(3deg); } }
+  #jardin { display: flex; justify-content: space-around; align-items: flex-end; height: 130px; margin: 1rem 0; }
+  .flor { width: 16%; transform-origin: bottom; animation: crecer 1.5s ease-out both, mecer 3s ease-in-out 1.5s infinite alternate; }
+  @keyframes crecer { from { transform: scale(0); } }
+  @keyframes mecer { from { rotate: -5deg; } to { rotate: 5deg; } }
+  #carta { position: fixed; inset: 0; z-index: 10; display: flex; align-items: center; justify-content: center; padding: 1.5rem; background: rgba(16,0,26,0.85); cursor: pointer; }
+  #carta div { max-width: 22rem; max-height: 80vh; overflow: auto; background: #fffaf0; color: #6a1b70; padding: 1.5rem; border-radius: 12px; animation: aparecer 0.5s ease both; }
+</style>
+</head>
+<body>
+<audio id="musica" src="musica.mp3" loop></audio>
+<button id="botonMusica" onclick="alternarMusica()" aria-label="Poner o pausar música" hidden>🔊</button>
+<main>
+  <div id="pantalla1">
+  <!-- CAMBIA EL NOMBRE -->
+  <h1>Hola, Mi Amor
+        Mi Joe ❤️</h1>
+
+  <!-- CAMBIA EL MENSAJE -->
+  <p>Te preparé este pequeño detalle, para que puedas sentirme más cerca aunque estemos lejos.</p>
+
+  <!-- FOTO: pon foto.jpg en la misma carpeta y borra las marcas de comentario de la línea siguiente -->
+  
+
+  <p><button id="inicio" onclick="mostrar()">Abrir mi sorpresa</button></p>
+
+  <!-- CAMBIA LA SORPRESA -->
+  <div id="Abreme" hidden>
+    <p>Desde que llegaste a mi vida, cada momento juntos tiene algo especial, te extraño y espero que pronto podamos vernos otra vez. Te amo</p>
+
+    <h2>Ábrelos cuando...</h2>
+
+    <p><button onclick="abrir('Yo también te extraño, ya llegará el día de volver a abrazarnos 𑣲𝓙.')">Cuando me extrañes</button></p>
+    <p><button onclick="abrir('No tienes que estar bien todo el tiempo, estoy aquí para escucharte y comprenderte. Recuerda lo mucho que te amo y me importas, tu me tienes para ti siempre.')">Cuando tengas un mal día</button></p>
+    <p><button onclick="abrir('Imaginate un abrazo fuerte y un beso en la frente, o esas veses en las que te decia te amo de la nada o cuando iba a darte un beso nomas por que si, o las caricias que te daba mientras te recostabas en mi, tengo mucho cariño y amor por darte. Te amo.')">Cuando necesites cariño</button></p>
+
+    <p id="mensaje"></p>
+
+    <p><button onclick="cambiarPantalla(true)">Ir a nuestro corazón ❤️</button></p>
+  </div>
+  </div>
+
+  <div id="pantalla2" hidden>
+    <h2>10 cosas que me encantan de ti</h2>
+    <p id="contador">Has abierto 0 de 10</p>
+    <div id="corazon"></div>
+    <p id="mensaje2" aria-live="polite"></p>
+    <button onclick="pista()">Dame una pista</button>
+    <p><button onclick="cambiarPantalla(false)">Volver</button></p>
+    <p id="cambiarPantalla">Por que cada dia estoy mas enamorado de ti,por que quiero darte lo mejor de mi cada dia.</p>
+    <button onclick="mostrarpantalla3()">Continuar ❤️</button>
+  </div>
+
+  <div id="pantalla3" hidden>
+       <h1> Un poquito mas de nosotros</h1>
+       <p>quiero seguir creando recuerdos contigo</p>
+       <div id="album"></div>
+       <p><button onclick="verContador(true)">Continuar ⏰</button></p>
+       <button onclick="volverAlCorazon()">Volver</button>
+
+  </div>
+    
+  <div id="pantalla4" hidden>
+    <h2>Nuestro tiempo juntos</h2>
+    <svg id="globo" viewBox="0 0 120 170" role="img" aria-label="Globo de corazón">
+      <path d="M60 112C35 92 5 70 5 40C5 18 21 5 37 5C48 5 56 11 60 20C64 11 72 5 83 5C99 5 115 18 115 40C115 70 85 92 60 112Z" fill="#e8447a"/>
+      <path d="M60 112C45 85 38 55 60 20C82 55 75 85 60 112Z" fill="#ff8fab"/>
+      <path d="M52 105L49 140M68 105L71 140" stroke="#6b4226" stroke-width="2"/>
+      <rect x="44" y="140" width="32" height="24" rx="5" fill="#a86b3c"/>
+    </svg>
+    <div id="reloj"></div>
+    <img id="fotoReloj" src="foto7.jpeg" alt="Nosotros">
+    <p>Porque cada segundo a tu lado importa ❤️</p>
+    <p><button onclick="verCartas(true)">Continuar 💌</button></p>
+    <button onclick="verContador(false)">Volver</button>
+  </div>
+
+  <div id="pantalla5" hidden>
+    <h2>Cartas para ti</h2>
+    <p>Toca los sobres que se mueven 💌</p>
+    <div id="sobres">
+      <svg id="hilo" viewBox="0 0 300 500" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M75 45C140 20 190 60 225 115C260 180 100 140 75 195C40 260 180 230 225 280C270 340 110 310 75 365C40 425 170 390 225 440" fill="none" stroke="#c1121f" stroke-width="2.5"/>
+      </svg>
+    </div>
+    <div id="jardin"></div>
+    <button onclick="verCartas(false)">Volver</button>
+  </div>
+
+</main>
+<div id="carta" hidden onclick="this.hidden = true">
+  <div>
+    <h2 id="tituloCarta"></h2>
+    <p id="textoCarta"></p>
+    <p><small>Toca para cerrar</small></p>
+  </div>
+</div>
+<div id="visor" hidden onclick="this.hidden = true">
+  <img id="fotoGrande" alt="">
+  <p id="textoGrande"></p>
+  <p>Toca para cerrar</p>
+</div>
+<script>
+  function mostrar() {
+    document.getElementById('Abreme').hidden = false;
+    document.getElementById('inicio').hidden = true;
+    document.getElementById('botonMusica').hidden = false;
+    alternarMusica();
+  }
+
+  function abrir(texto) {
+    document.getElementById('mensaje').textContent = texto;
+  }
+
+  // CAMBIA ESTOS 10 MENSAJES (no borres las comillas ni las comas)
+  const mensajes = [
+    "Me encanta tu sonrisa la recuerdo todos los dias.",
+    "Me encanta que contigo todo se siente mejor y me dan ganas de hacer cosas siempre que sea contigo a tu lado.",
+    "Me encantan tus ojitos entrecerrados que a veces me hace preguntar como logras ver",
+    "Me encanta tu cabello rizado y liso.",
+    "Me encanta tu forma de amar, me haces sentir amado.",
+    "Me encanta escuchar tu voz y cuando empiezas a tararear canciones.",
+    "Me encanta la mujer que eres y lo fuerte que demuestras ser cada dia.",
+    "Me encanta cuando empezamos a molestarnos con cosquillas y gritamos y nos movemos como locos.",
+    "Me encanta que me haces sentir tan comodo y tan feliz solo con tu presencia.",
+    "Me encanta ser tu novio y tener un lugar especial en tu corazón, te amo con toda mi alma."
+  ];
+
+  const forma = '<svg viewBox="0 0 24 22"><path d="M12 22C5 16 0 11.5 0 6.5C0 2.800 2.900 0 6.500 0C8.800 0 11 1.200 12 3.200C13 1.200 15.200 0 17.500 0C21.100 0 24 2.800 24 6.500C24 11.500 19 16 12 22Z"/></svg>';
+
+  // Calcula puntos repartidos por igual sobre el contorno de un corazón
+  const puntos = [];
+  for (let i = 0; i <= 600; i++) {
+    const t = i / 600 * 2 * Math.PI;
+    puntos.push([16 * Math.sin(t) ** 3, 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t)]);
+  }
+  const largo = [0];
+  for (let i = 1; i < puntos.length; i++) {
+    largo.push(largo[i-1] + Math.hypot(puntos[i][0] - puntos[i-1][0], puntos[i][1] - puntos[i-1][1]));
+  }
+
+  // Rellena el centro con corazones pequeños
+  function dentro(x, y) {
+    let si = false;
+    for (let i = 0, j = puntos.length - 1; i < puntos.length; j = i++) {
+      const [xi, yi] = puntos[i], [xj, yj] = puntos[j];
+      if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) si = !si;
+    }
+    return si;
+  }
+  for (let y = -15; y <= 10; y += 2.3) {
+    for (let x = -13.8; x <= 13.8; x += 2.3) {
+      if (!dentro(x, y) || puntos.some(q => Math.hypot(q[0] - x, q[1] - y) < 2)) continue;
+      const el = document.createElement('span');
+      el.className = 'c chico';
+      el.style.left = (50 + x * 2.75) + '%';
+      el.style.top = (47 - y * 2.75) + '%';
+      el.innerHTML = forma;
+      document.getElementById('corazon').appendChild(el);
+    }
+  }
+
+  let abiertos = 0, n = 0;
+  for (let i = 0; i < 30; i++) {
+    const p = puntos[largo.findIndex(l => l >= largo[600] * i / 30)];
+    const esGrande = i % 3 === 0;
+    const el = document.createElement(esGrande ? 'button' : 'span');
+    el.className = 'c ' + (esGrande ? 'grande' : 'chico');
+    el.style.left = (50 + p[0] * 2.75) + '%';
+    el.style.top = (47 - p[1] * 2.75) + '%';
+    el.innerHTML = forma;
+    if (esGrande) {
+      const texto = mensajes[n++];
+      el.setAttribute('aria-label', 'Corazón ' + n);
+      el.onclick = () => {
+        document.getElementById('mensaje2').textContent = texto;
+        el.classList.remove('pista');
+        if (!el.classList.contains('abierto')) {
+          el.classList.add('abierto');
+          abiertos++;
+          document.getElementById('contador').textContent =
+            'Has abierto ' + abiertos + ' de 10' + (abiertos === 10 ? '. ¡Los encontraste todos!' : '');
+        }
+      };
+    }
+    document.getElementById('corazon').appendChild(el);
+  }
+
+  function pista() {
+    const faltan = document.querySelectorAll('.grande:not(.abierto)');
+    document.querySelectorAll('.pista').forEach(e => e.classList.remove('pista'));
+    if (faltan.length === 0) return;
+    const elegido = faltan[Math.floor(Math.random() * faltan.length)];
+    void elegido.offsetWidth; // reinicia la animación
+    elegido.classList.add('pista');
+  }
+
+  function cambiarPantalla(verCorazon) {
+    document.getElementById('pantalla1').hidden = verCorazon;
+    document.getElementById('pantalla2').hidden = !verCorazon;
+    window.scrollTo(0, 0);
+  }
+
+  function mostrarpantalla3() {
+    document.getElementById('pantalla2').hidden = true;
+    document.getElementById('pantalla3').hidden = false;
+    lluviaDeCorazones();
+    window.scrollTo(0, 0);
+  }
+
+  function volverAlCorazon() {
+    document.getElementById('pantalla3').hidden = true;
+    cambiarPantalla(true);
+  }
+
+  // ÁLBUM: cambia los nombres de archivo y los textos
+  const fotos = [
+    ["foto1.jpeg", "Nuestro primer recuerdo"],
+    ["foto2.jpeg", "Tu sonrisa"],
+    ["foto3.jpeg", "Un día especial"],
+    ["foto4.jpeg", "Nosotros"],
+    ["foto5.jpeg", "Mi favorita"],
+    ["foto6.jpeg", "Y los que faltan"]
+  ];
+
+  fotos.forEach(([archivo, texto], i) => {
+    const tarjeta = document.createElement('div');
+    tarjeta.className = 'polaroid';
+    tarjeta.style.animationDelay = (i * 0.25) + 's';
+    const img = document.createElement('img');
+    img.src = archivo;
+    img.alt = texto;
+    const pie = document.createElement('span');
+    pie.textContent = texto;
+    tarjeta.append(img, pie);
+    tarjeta.onclick = () => {
+      document.getElementById('fotoGrande').src = archivo;
+      document.getElementById('textoGrande').textContent = texto;
+      document.getElementById('visor').hidden = false;
+    };
+    document.getElementById('album').appendChild(tarjeta);
+  });
+
+  function lluviaDeCorazones() {
+    for (let i = 0; i < 20; i++) {
+      const c = document.createElement('span');
+      c.className = 'flotante';
+      c.textContent = '❤️';
+      c.style.left = Math.random() * 95 + 'vw';
+      c.style.animationDelay = Math.random() * 2 + 's';
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 6500);
+    }
+  }
+
+  // CONTADOR: fecha en que empezaron (año, mes, día). Los meses van de 0 a 11: 10 = noviembre
+  const inicio = new Date(2026, 10, 25);
+
+  function actualizarReloj() {
+    const ahora = new Date();
+    let meses = (ahora.getFullYear() - inicio.getFullYear()) * 12 + ahora.getMonth() - inicio.getMonth();
+    const sumar = m => new Date(inicio.getFullYear(), inicio.getMonth() + m, inicio.getDate());
+    if (sumar(meses) > ahora) meses--;
+    const resto = Math.floor((ahora - sumar(meses)) / 1000);
+    const partes = [
+      [Math.floor(meses / 12), 'años'],
+      [meses % 12, 'meses'],
+      [Math.floor(resto / 86400), 'días'],
+      [Math.floor(resto / 3600) % 24, 'horas'],
+      [Math.floor(resto / 60) % 60, 'minutos'],
+      [resto % 60, 'segundos']
+    ];
+    const reloj = document.getElementById('reloj');
+    partes.forEach(([n, nombre], i) => {
+      const nube = reloj.children[i] || reloj.appendChild(document.createElement('div'));
+      const palabra = n === 1 ? (nombre === 'meses' ? 'mes' : nombre.slice(0, -1)) : nombre;
+      nube.innerHTML = '<b>' + n + '</b>' + palabra;
+    });
+  }
+  actualizarReloj();
+  setInterval(actualizarReloj, 1000);
+
+  function verContador(ver) {
+    document.getElementById('pantalla3').hidden = ver;
+    document.getElementById('pantalla4').hidden = !ver;
+    window.scrollTo(0, 0);
+  }
+
+  // MÚSICA: el archivo se llama musica.mp3
+  const musica = document.getElementById('musica');
+  musica.volume = 0.5; // de 0 a 1
+  musica.onplay = () => document.getElementById('botonMusica').textContent = '🔊';
+  musica.onpause = () => document.getElementById('botonMusica').textContent = '🔇';
+
+  function alternarMusica() {
+    if (musica.paused) {
+      musica.play().catch(() => document.getElementById('botonMusica').textContent = '🔇');
+    } else {
+      musica.pause();
+    }
+  }
+
+  // CARTAS: cambia los títulos y los textos de los 3 sobres
+  const cartas = [
+    ["Lo que siento", "Me gustaria saber hacerte saber lo mucho, mucho pero mucho que te amo, no hay momento en que no este pensando en ti siento que encontre a mi mujer indicada desde que te conoci. Tu me llenas, me inspiras, me das fuerza, me haces feliz, me haces creer que todo se puede, me das tranquilidad y me ofreces un amor puro del cual estoy muy agradecido, siento mas desde que te tengo en mi vida, intento ser mejor gracias a ti gracias por hacerme sentir como nadie nunca antes me ha hecho sentir."],
+    ["Mi promesa", "Estoy aqui para ser tu mejor compañero, amigo, novio, esposo, hombre, y practicamente todo lo que se nos pueda ocurrir, quiero ser eso que necesitas y no sabes como pedir deseo quedarme en tu mente por siempre como alguien que marco la diferencia en tu vida de manera positiva y como nadie antes lo haya podido lograr te amo y esas palabras se quedan cortas para lo que siento. prometo amarte incondicionalmente cada dia de mi vida. "],
+    ["Feliz año nuevo ", "Este detalle estaba pensado para ser princcipalmente un pequeño detalle de fin de año y lo termine haciendo mas grande de lo que tenia planeado, gracias por haber compartido conmigo un mes entero y aunque no fue perfecto valore muchisimo el esfuerzo de quedarte aqui conmigo, mis mejores deseos para ti y para nosotros en este nuevo año que nos vaya super bonito y super bien y que nunca nos faltemos el uno con el otro graccias nuevamente por todo y por este ultimo mes maravilloso a tu lado, vamos por todos esos años mas que nos quedan juntos."]
+  ];
+
+  // Cada sobre: posición x, y (en %), color, adorno y número de carta (si se puede abrir)
+  const sobres = [
+    [25, 9,  '#ffc2d4', '💗'],
+    [75, 23, '#ffe29a', '🌷', 0],
+    [25, 39, '#cdb4db', '⭐'],
+    [75, 56, '#bde0fe', '🎀', 1],
+    [25, 73, '#c7f0bd', '🌙'],
+    [75, 88, '#ffb4a2', '🦋', 2]
+  ];
+
+  sobres.forEach(([x, y, color, adorno, carta]) => {
+    const abre = carta !== undefined;
+    const el = document.createElement(abre ? 'button' : 'div');
+    el.className = 'sobre';
+    el.style.left = x + '%';
+    el.style.top = y + '%';
+    el.innerHTML = '<svg viewBox="0 0 100 70"><rect width="100" height="70" rx="6" fill="' + color + '"/>' +
+      '<path d="M2 68L40 36M98 68L60 36M2 3L50 44L98 3" fill="none" stroke="#fff" stroke-width="2.5"/>' +
+      '<text x="50" y="52" font-size="20" text-anchor="middle">' + adorno + '</text></svg>';
+    if (abre) {
+      el.setAttribute('aria-label', 'Abrir carta: ' + cartas[carta][0]);
+      el.onclick = () => {
+        document.getElementById('tituloCarta').textContent = cartas[carta][0];
+        document.getElementById('textoCarta').textContent = cartas[carta][1];
+        document.getElementById('carta').hidden = false;
+      };
+    }
+    document.getElementById('sobres').appendChild(el);
+  });
+
+  // Tulipanes y lirios
+  const tallo = '<path d="M30 110V45M30 95C12 90 8 70 10 62C24 68 30 80 30 95" stroke="#4f8a4b" stroke-width="3" fill="#6fae69"/>';
+  const tulipan = color => '<path d="M13 15L22 26L30 10L38 26L47 15C52 40 44 52 30 52C16 52 8 40 13 15Z" fill="' + color + '"/>';
+  const lirio = color => [0, 60, 120, 180, 240, 300].map(a =>
+    '<path d="M30 35C20 24 22 12 30 4C38 12 40 24 30 35Z" fill="' + color + '" stroke="#d98cb3" transform="rotate(' + a + ' 30 35)"/>'
+  ).join('') + '<circle cx="30" cy="35" r="5" fill="#f4b400"/>';
+
+  [tulipan('#e8447a'), lirio('#ffffff'), tulipan('#9b5de5'), lirio('#ffc8dd'), tulipan('#ff7b54')].forEach((flor, i) => {
+    document.getElementById('jardin').innerHTML +=
+      '<svg class="flor" viewBox="0 0 60 110" style="animation-delay:' + i * 0.3 + 's, ' + (1.5 + i * 0.3) + 's">' + tallo + flor + '</svg>';
+  });
+
+  function verCartas(ver) {
+    document.getElementById('pantalla4').hidden = ver;
+    document.getElementById('pantalla5').hidden = !ver;
+    window.scrollTo(0, 0);
+  }
+</script>
+</body>
+</html>
